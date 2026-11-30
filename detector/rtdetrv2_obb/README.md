@@ -21,7 +21,8 @@ License 2.0. The upstream source is not copied into this repository.
 | DOTA-v1.0 multi-scale | M, X | 1024 × 1024 |
 | DIOR-R | N, S, M, L, X | 800 × 800 |
 
-DOTA X single-scale is the default DOTA model. DIOR-R X is the default DIOR-R model.
+The agent configuration uses DIOR-R X by default. DOTA uses the X single-scale model unless a
+different checkpoint variant is selected.
 
 ## Local preparation
 
@@ -49,23 +50,28 @@ Downloads use public URLs and require no Hugging Face token.
 The agent image includes the pinned upstream source. Agent registration downloads the selected
 checkpoint and reuses it from the checkpoint cache.
 
+The DOTA and DIOR-R checkpoints use different class lists. When changing `dataset` between
+`dota` and `dior-r`, deregister the existing CVAT function and create it again so that CVAT
+registers the correct labels. Restarting an agent without recreating its function does not update
+the registered label list.
+
 ## Use with CVAT CLI
 
-From the directory containing this README, use the following options for DOTA:
+From the directory containing this README, use the following options for DIOR-R:
+
+```text
+--function-file func.py \
+    -p dataset=str:dior-r \
+    -p model_size=str:X \
+    -p conf_threshold=float:0.4
+```
+
+For DOTA, change the required dataset parameter:
 
 ```text
 --function-file func.py \
     -p dataset=str:dota \
     -p model_size=str:X \
-    -p conf_threshold=float:0.4
-```
-
-For DIOR-R, change the required dataset parameter:
-
-```text
---function-file func.py \
-    -p dataset=str:dior-r \
-    -p model_size=str:M \
     -p conf_threshold=float:0.4
 ```
 
