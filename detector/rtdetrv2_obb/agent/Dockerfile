@@ -28,32 +28,25 @@ COPY --chmod=755 detector/rtdetrv2_obb/clone_upstream.sh /app/rtdetrv2_obb/
 RUN /app/rtdetrv2_obb/clone_upstream.sh && \
     chown -R agent:agent /app/rtdetrv2_obb/RiO-DETR
 
-COPY --chmod=644 detector/rtdetrv2_obb/requirements.txt /app/rtdetrv2_obb/requirements.txt
+COPY --chmod=755 detector/rtdetrv2_obb/requirements.txt .
 
 RUN if [ "$USE_GPU" = "true" ] && [ "$TARGETARCH" = "amd64" ]; then \
-        echo "Building GPU image" && pip install --no-cache-dir -r /app/rtdetrv2_obb/requirements.txt; \
+        echo "Building GPU image" && pip install --no-cache-dir -r requirements.txt; \
     else \
         echo "Building CPU-only image" && \
         pip install --no-cache-dir --index-url=https://download.pytorch.org/whl/cpu torch torchvision && \
-        pip install --no-cache-dir -r /app/rtdetrv2_obb/requirements.txt; \
+        pip install --no-cache-dir -r requirements.txt; \
     fi
 
-ARG CVAT_VERSION
-
-RUN test -n "$CVAT_VERSION" && \
-    pip install --no-cache-dir "cvat-cli==$CVAT_VERSION" "cvat-sdk==$CVAT_VERSION" && \
-    test "$(python -c 'from importlib.metadata import version; print(version("cvat-sdk"))')" = "$CVAT_VERSION" && \
-    test "$(python -c 'from importlib.metadata import version; print(version("cvat-cli"))')" = "$CVAT_VERSION"
-
-COPY --chmod=644 detector/rtdetrv2_obb/__init__.py detector/rtdetrv2_obb/common.py \
+COPY --chmod=755 detector/rtdetrv2_obb/__init__.py detector/rtdetrv2_obb/common.py \
     detector/rtdetrv2_obb/classes.py detector/rtdetrv2_obb/func.py \
     detector/rtdetrv2_obb/upstream_loader.py /app/rtdetrv2_obb/
-COPY --chmod=755 detector/rtdetrv2_obb/agent/function_registration.sh /app/
-COPY --chmod=755 detector/rtdetrv2_obb/agent/function_deregistration.sh /app/
-COPY --chmod=755 detector/rtdetrv2_obb/agent/check_env.sh /app/
-COPY --chmod=755 detector/rtdetrv2_obb/agent/entrypoint.sh /app/
+COPY --chmod=755 detector/rtdetrv2_obb/agent/function_registration.sh .
+COPY --chmod=755 detector/rtdetrv2_obb/agent/function_deregistration.sh .
+COPY --chmod=755 detector/rtdetrv2_obb/agent/check_env.sh .
+COPY --chmod=755 detector/rtdetrv2_obb/agent/entrypoint.sh .
 
-# v1.34.6 includes the fix for CVE-2025-68121.
+# v1.34.6 fixes CVE-2025-68121
 ADD --chmod=+x https://dl.k8s.io/release/v1.34.6/bin/linux/${TARGETARCH}/kubectl /usr/local/bin/
 
 USER agent

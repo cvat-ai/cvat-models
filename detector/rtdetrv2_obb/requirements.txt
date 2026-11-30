@@ -2,6 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 
+cvat-cli>=2.44
 cvat-sdk>=2.44
 Pillow
 PyYAML

@@ -50,12 +50,16 @@ services:
     environment:
       USE_CUDA: "true"
 
+  #NB! MANUAL RUN!
+  # docker compose run --rm cvat-function-deregister
+  # This command will run this service once and remove container after execution.
   cvat-function-deregister:
     image: ${IMAGE_URL}
     entrypoint: ["/app/function_deregistration.sh"]
     volumes:
       - shared-data:/shared:ro
-    profiles: [manual]
+    profiles:
+      - manual
     environment:
       CVAT_BASE_URL:
       CVAT_ACCESS_TOKEN:
