@@ -21,8 +21,6 @@ resolve_base_url() {
 resolve_org_slug() {
     ORG_SLUG_ARGS=()
     if [ -z "$ORG_SLUG" ]; then
-        echo "Warning: ORG_SLUG environment variable not found. Function will be registered only for your user."
-        echo "ORG_SLUG must be the short name of the organization; it is the name displayed under your username when you switch to the organization in the CVAT UI."
         ORG_CURL_ARGS=(--data-urlencode "org=")
     else
         echo "Using organization: $ORG_SLUG"
@@ -36,7 +34,7 @@ resolve_cuda() {
         echo "Using CUDA! Please ensure that you are using proper image with CUDA support"
         USE_CUDA_ARGS=(-p device=str:cuda)
     else
-        echo "Info: USE_CUDA environment variable not found. Model will run on CPU."
+        echo "Using CPU."
     fi
 }
 
@@ -77,5 +75,4 @@ common_env() {
     validate_access_token
     resolve_base_url
     resolve_org_slug
-    resolve_visibility
 }

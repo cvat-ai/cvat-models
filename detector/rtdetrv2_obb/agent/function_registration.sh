@@ -9,6 +9,7 @@
 source "$(dirname "$0")/check_env.sh"
 
 common_env
+resolve_visibility
 resolve_model_params
 resolve_function_name
 
