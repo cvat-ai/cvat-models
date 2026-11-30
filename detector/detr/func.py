@@ -6,7 +6,7 @@ import abc
 import json
 from collections.abc import Iterator
 from pathlib import Path
-from typing import ClassVar
+from typing import TYPE_CHECKING, ClassVar
 
 import cv2
 import cvat_sdk.auto_annotation as cvataa
@@ -16,6 +16,9 @@ import rfdetr
 from cvat_sdk.masks import encode_mask
 from PIL import Image
 from rfdetr import RFDETR
+
+if TYPE_CHECKING:
+    from supervision import Detections
 
 # Only nondeprecated models distributed under the Apache-2.0 license are supported.
 SUPPORTED_MODELS = (
@@ -120,6 +123,13 @@ class DetrDetectionFunction(DetrFunctionWithSimpleLabel):
                 yield cvataa.rectangle(label_id, box.tolist())
 
 
+def _mask_at_image_size(mask: np.ndarray, size: tuple[int, int]) -> np.ndarray:
+    mask = np.asarray(mask, dtype=bool)
+    if mask.shape != (size[1], size[0]):
+        mask = np.asarray(Image.fromarray(mask).resize(size, Image.Resampling.NEAREST))
+    return mask
+
+
 class DetrSegmentationFunction(DetrFunctionWithSimpleLabel):
     LABEL_TYPE = "mask"
 
@@ -127,9 +137,7 @@ class DetrSegmentationFunction(DetrFunctionWithSimpleLabel):
         self, context, result, size
     ) -> Iterator[cvataa.DetectionAnnotation]:
         for i, label_id in self._iter_detections(result):
-            mask = np.asarray(result.mask[i], dtype=bool)
-            if mask.shape != (size[1], size[0]):
-                mask = np.asarray(Image.fromarray(mask).resize(size, Image.Resampling.NEAREST))
+            mask = _mask_at_image_size(result.mask[i], size)
             if not mask.any():
                 continue
             if not context.conv_mask_to_poly:
@@ -161,6 +169,33 @@ class DetrSegmentationFunction(DetrFunctionWithSimpleLabel):
                 if len(approx) < 3:
                     approx = contour
                 yield cvataa.polygon(label_id, approx.ravel().tolist())
+
+
+class DetrOrientedDetectionFunction(DetrFunctionWithSimpleLabel):
+    LABEL_TYPE = "rectangle"
+
+    def _annotations_from_results(
+        self,
+        context: cvataa.DetectionFunctionContext,
+        result: "Detections",
+        size: tuple[int, int],
+    ) -> Iterator[cvataa.DetectionAnnotation]:
+        for i, label_id in self._iter_detections(result):
+            mask = _mask_at_image_size(result.mask[i], size)
+            y, x = np.nonzero(mask)
+            if x.size < 3:
+                continue
+
+            points = np.column_stack((x, y)).astype(np.float32)
+            (cx, cy), (width, height), angle = cv2.minAreaRect(points)
+            if width <= 0 or height <= 0:
+                continue
+
+            yield cvataa.rectangle(
+                label_id,
+                [cx - width / 2, cy - height / 2, cx + width / 2, cy + height / 2],
+                rotation=angle % 180.0,
+            )
 
 
 class DetrKeypointDetectionFunction(DetrFunction):
@@ -266,9 +301,14 @@ def create(
     *,
     device: str = "cpu",
     keypoint_names_path: str | None = None,
+    oriented_boxes: bool = False,
 ) -> cvataa.DetectionFunction:
     loaded = _load_model(architecture, model, device=device)
-    if loaded.model_config.use_grouppose_keypoints:
+    if oriented_boxes:
+        if not loaded.model_config.segmentation_head:
+            raise ValueError("oriented_boxes requires a segmentation model")
+        function_class = DetrOrientedDetectionFunction
+    elif loaded.model_config.use_grouppose_keypoints:
         function_class = DetrKeypointDetectionFunction
     elif loaded.model_config.segmentation_head:
         function_class = DetrSegmentationFunction

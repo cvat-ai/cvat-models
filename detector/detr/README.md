@@ -11,6 +11,7 @@ The AA function supports models solving the following tasks:
 
 - object detection
 - instance segmentation
+- oriented bounding boxes from instance segmentation masks
 - keypoint detection
 
 The following pretrained models are supported:
@@ -56,8 +57,19 @@ This function also supports the following options:
 
   Keypoint names must be nonempty and unique within one class, and counts must match the checkpoint.
 
+- `-p oriented_boxes=bool:true` - fit a minimum-area rotated rectangle around each instance mask.
+  This option requires a segmentation architecture, such as `RFDETRSegSmall`, and CVAT rectangle labels.
+  For example:
+
+  ```text
+  --function-file func.py -p architecture=str:RFDETRSegSmall -p oriented_boxes=bool:true
+  ```
+
+  To serve both masks and oriented boxes from the same architecture, register them under distinct
+  function names and start an agent for each registration.
+
 Detection models return bounding boxes.
-Segmentation models return masks, or polygons when mask-to-polygon conversion is requested.
+By default, segmentation models return masks, or polygons when mask-to-polygon conversion is requested.
 Keypoint detection models return skeletons and require matching skeleton labels in CVAT.
 
 The confidence threshold supplied by CVAT applies to both detections and individual keypoints.
