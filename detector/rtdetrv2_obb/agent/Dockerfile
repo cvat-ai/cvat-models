@@ -38,8 +38,9 @@ RUN if [ "$USE_GPU" = "true" ] && [ "$TARGETARCH" = "amd64" ]; then \
         pip install --no-cache-dir -r requirements.txt; \
     fi
 
-COPY --chmod=755 detector/rtdetrv2_obb/__init__.py detector/rtdetrv2_obb/common.py \
-    detector/rtdetrv2_obb/classes.py detector/rtdetrv2_obb/func.py \
+COPY --chmod=755 detector/rtdetrv2_obb/__init__.py detector/rtdetrv2_obb/checkpoints.py \
+    detector/rtdetrv2_obb/classes.py detector/rtdetrv2_obb/download_checkpoints.py \
+    detector/rtdetrv2_obb/func.py detector/rtdetrv2_obb/inference.py \
     detector/rtdetrv2_obb/upstream_loader.py /app/rtdetrv2_obb/
 COPY --chmod=755 detector/rtdetrv2_obb/agent/function_registration.sh .
 COPY --chmod=755 detector/rtdetrv2_obb/agent/function_deregistration.sh .

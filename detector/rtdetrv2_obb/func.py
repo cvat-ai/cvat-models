@@ -2,21 +2,25 @@
 #
 # SPDX-License-Identifier: MIT
 
+"""CVAT native function entry point for the DOTA and DIOR-R checkpoints."""
+
 import sys
 from pathlib import Path
 
+import cvat_sdk.auto_annotation as cvataa
+
+# CVAT CLI loads --function-file as a standalone module. Add the package's
+# parent directory so imports work from both local and agent checkouts.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import cvat_sdk.auto_annotation as cvataa
-from rtdetrv2_obb.classes import DIOR_R_CLASSES, DOTA_CLASSES
-from rtdetrv2_obb.common import (
-    DEFAULT_CONF_THRESHOLD,
+from rtdetrv2_obb.checkpoints import (
     DEFAULT_MODEL_SIZE,
     GROUP_DIOR_R,
     GROUP_DOTA_MULTI_SCALE,
     GROUP_DOTA_SINGLE_SCALE,
-    RTDETRv2OBBFunction,
 )
+from rtdetrv2_obb.classes import DIOR_R_CLASSES, DOTA_CLASSES
+from rtdetrv2_obb.inference import DEFAULT_CONF_THRESHOLD, RTDETRv2OBBFunction
 
 
 def create(
@@ -28,6 +32,7 @@ def create(
     device: str = "cpu",
     conf_threshold: float = DEFAULT_CONF_THRESHOLD,
 ) -> cvataa.DetectionFunction:
+    """Create a detector whose label IDs match the selected dataset's training order."""
     if dataset == "dota":
         class_names = DOTA_CLASSES
         checkpoint_group = checkpoint_group or GROUP_DOTA_SINGLE_SCALE

@@ -22,11 +22,12 @@ UPSTREAM_DIR_ENV = "RTDETRV2_OBB_UPSTREAM_DIR"
 def get_upstream_dir() -> Path:
     configured = os.environ.get(UPSTREAM_DIR_ENV)
     if configured:
-        return Path(configured).expanduser().resolve()
+        return Path(configured)
     return Path(__file__).resolve().parent / "RiO-DETR"
 
 
 def verify_upstream_checkout(path: Path) -> Path:
+    # The runtime cache and module namespace are keyed by this canonical path.
     path = path.expanduser().resolve()
     if not (path / "engine" / "core" / "workspace.py").is_file():
         raise RuntimeError(
@@ -60,7 +61,8 @@ class UpstreamRuntime:
 _RUNTIMES: dict[Path, UpstreamRuntime] = {}
 
 
-def _package(name: str, path: Path) -> types.ModuleType:
+def _register_package(name: str, path: Path) -> types.ModuleType:
+    """Expose a package path for relative imports without executing its __init__.py."""
     module = types.ModuleType(name)
     module.__file__ = str(path / "__init__.py")
     module.__package__ = name
@@ -69,7 +71,7 @@ def _package(name: str, path: Path) -> types.ModuleType:
     return module
 
 
-def _source_module(name: str, path: Path) -> types.ModuleType:
+def _load_module(name: str, path: Path) -> types.ModuleType:
     spec = importlib.util.spec_from_file_location(name, path)
     if spec is None or spec.loader is None:
         raise RuntimeError(f"Unable to load upstream module {path}")
@@ -88,33 +90,31 @@ def load_upstream_runtime(root: Path) -> UpstreamRuntime:
     if runtime := _RUNTIMES.get(root):
         return runtime
 
+    # Upstream package initializers import training modules. Give the inference
+    # modules a private namespace and load only the pieces their configs depend on.
     namespace = f"_cvat_rtdetrv2_obb_{abs(hash(root))}"
     engine_root = root / "engine"
-    _package(namespace, engine_root)
+    _register_package(namespace, engine_root)
 
-    core_package = _package(f"{namespace}.core", engine_root / "core")
-    workspace = _source_module(
-        f"{namespace}.core.workspace", engine_root / "core" / "workspace.py"
-    )
+    # Restore the core exports used by relative imports in the loaded modules.
+    core_package = _register_package(f"{namespace}.core", engine_root / "core")
+    workspace = _load_module(f"{namespace}.core.workspace", engine_root / "core" / "workspace.py")
     core_package.GLOBAL_CONFIG = workspace.GLOBAL_CONFIG
     core_package.create = workspace.create
     core_package.register = workspace.register
-    yaml_utils = _source_module(
+    yaml_utils = _load_module(
         f"{namespace}.core.yaml_utils", engine_root / "core" / "yaml_utils.py"
     )
     core_package.load_config = yaml_utils.load_config
     core_package.merge_config = yaml_utils.merge_config
     core_package.merge_dict = yaml_utils.merge_dict
 
-    _package(f"{namespace}.backbone", engine_root / "backbone")
-    _source_module(
-        f"{namespace}.backbone.common", engine_root / "backbone" / "common.py"
-    )
-    _source_module(
-        f"{namespace}.backbone.hgnetv2", engine_root / "backbone" / "hgnetv2.py"
-    )
+    _register_package(f"{namespace}.backbone", engine_root / "backbone")
+    _load_module(f"{namespace}.backbone.common", engine_root / "backbone" / "common.py")
+    _load_module(f"{namespace}.backbone.hgnetv2", engine_root / "backbone" / "hgnetv2.py")
 
-    _package(f"{namespace}.rtv4", engine_root / "rtv4")
+    # Importing model modules registers their classes for the YAML model factory.
+    _register_package(f"{namespace}.rtv4", engine_root / "rtv4")
     for module_name in (
         "utils",
         "denoising_obb",
@@ -123,9 +123,7 @@ def load_upstream_runtime(root: Path) -> UpstreamRuntime:
         "rtdetrv2_obb_decoder",
         "postprocessor",
     ):
-        _source_module(
-            f"{namespace}.rtv4.{module_name}", engine_root / "rtv4" / f"{module_name}.py"
-        )
+        _load_module(f"{namespace}.rtv4.{module_name}", engine_root / "rtv4" / f"{module_name}.py")
 
     runtime = UpstreamRuntime(
         root=root,
