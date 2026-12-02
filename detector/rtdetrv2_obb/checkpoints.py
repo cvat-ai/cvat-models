@@ -194,20 +194,18 @@ def get_checkpoint_spec(group: str, model_size: str) -> CheckpointSpec:
         ) from ex
 
 
-def _file_digest(path: Path) -> tuple[int, str]:
+def _file_sha256(path: Path) -> str:
     digest = hashlib.sha256()
-    size = 0
     with path.open("rb") as source:
         for chunk in iter(lambda: source.read(1024 * 1024), b""):
-            size += len(chunk)
             digest.update(chunk)
-    return size, digest.hexdigest()
+    return digest.hexdigest()
 
 
 def checkpoint_is_valid(path: Path, spec: CheckpointSpec) -> bool:
     if not path.is_file() or path.stat().st_size != spec.byte_size:
         return False
-    return _file_digest(path) == (spec.byte_size, spec.sha256)
+    return _file_sha256(path) == spec.sha256
 
 
 def download_checkpoint(
@@ -241,8 +239,6 @@ def download_checkpoint(
                     temporary.write(chunk)
                     digest.update(chunk)
                     byte_count += len(chunk)
-            temporary.flush()
-            os.fsync(temporary.fileno())
 
         if byte_count != spec.byte_size:
             raise RuntimeError(
