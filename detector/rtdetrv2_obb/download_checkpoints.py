@@ -1,3 +1,5 @@
+#!/usr/bin/env python3
+
 # Copyright (C) CVAT.ai Corporation
 #
 # SPDX-License-Identifier: MIT

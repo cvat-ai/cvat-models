@@ -23,7 +23,7 @@ from .checkpoints import (
     download_checkpoint,
     get_checkpoint_spec,
 )
-from .upstream_loader import get_upstream_dir, load_upstream_runtime
+from .upstream_loader import load_upstream_runtime
 
 DEFAULT_CONF_THRESHOLD = 0.4
 Point = tuple[float, float]
@@ -198,7 +198,7 @@ def load_model(
     *,
     expected_classes: int,
 ) -> tuple[torch.nn.Module, torch.nn.Module]:
-    upstream = load_upstream_runtime(get_upstream_dir())
+    upstream = load_upstream_runtime()
     config = upstream.load_config(str(spec.config_path(upstream.root)), {})
     if int(config["num_classes"]) != expected_classes:
         raise ValueError(

@@ -7,7 +7,6 @@
 from __future__ import annotations
 
 import importlib.util
-import os
 import subprocess
 import sys
 import types
@@ -16,14 +15,7 @@ from pathlib import Path
 from typing import Any
 
 UPSTREAM_COMMIT = "125c132d41946378e4f0e6067f0f8d28ade008fc"
-UPSTREAM_DIR_ENV = "RTDETRV2_OBB_UPSTREAM_DIR"
-
-
-def get_upstream_dir() -> Path:
-    configured = os.environ.get(UPSTREAM_DIR_ENV)
-    if configured:
-        return Path(configured)
-    return Path(__file__).resolve().parent / "RiO-DETR"
+UPSTREAM_DIR = Path(__file__).resolve().with_name("RiO-DETR")
 
 
 def verify_upstream_checkout(path: Path) -> Path:
@@ -85,8 +77,8 @@ def _load_module(name: str, path: Path) -> types.ModuleType:
     return module
 
 
-def load_upstream_runtime(root: Path) -> UpstreamRuntime:
-    root = verify_upstream_checkout(root)
+def load_upstream_runtime() -> UpstreamRuntime:
+    root = verify_upstream_checkout(UPSTREAM_DIR)
     if runtime := _RUNTIMES.get(root):
         return runtime
 
