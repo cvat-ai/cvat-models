@@ -5,13 +5,12 @@ SPDX-License-Identifier: MIT
 
 # RT-DETRv2-OBB
 
+The RT-DETRv2-OBB model is trained specifically for object detection in aerial imagery.
 This directory provides CVAT auto-annotation functions for the public RT-DETRv2 oriented-box
-baseline from [RicePasteM/RiO-DETR](https://github.com/RicePasteM/RiO-DETR).
+baseline from [RicePasteM/RiO-DETR](https://github.com/RicePasteM/RiO-DETR). The function code is provided under the MIT license while cloned upstream source and official
+-[RT-DETR-OBB checkpoints](https://huggingface.co/RicePasteM/RT-DETR-OBB) provided under the Apache
+-License 2.0.
 
-The CVAT adapter and deployment files are distributed under CVAT's MIT license. The separately
-cloned upstream source and official
-[RT-DETR-OBB checkpoints](https://huggingface.co/RicePasteM/RT-DETR-OBB) remain under the Apache
-License 2.0.
 
 ## Supported checkpoints
 
@@ -21,8 +20,7 @@ License 2.0.
 | DOTA-v1.0 multi-scale | M, X | 1024 × 1024 |
 | DIOR-R | N, S, M, L, X | 800 × 800 |
 
-The agent configuration uses DIOR-R X by default. DOTA uses the X single-scale model unless a
-different checkpoint variant is selected.
+The default agent configuration uses the DOTA-v1.0 single-scale X checkpoint.
 
 ## Local preparation
 
@@ -46,8 +44,6 @@ Download one checkpoint or a whole group with:
 python download_checkpoints.py --group dota-single-scale --model-size X
 python download_checkpoints.py --group dior-r
 ```
-
-Downloads use public URLs and require no Hugging Face token.
 
 ## Use with CVAT CLI
 
@@ -80,8 +76,13 @@ so that CVAT registers the new label list.
 
 ## Output behavior and limitations
 
-The function returns rotated CVAT rectangles. Rectangles that extend beyond the image keep
-their original geometry. Rectangles wholly outside the image are discarded.
+The function returns rotated CVAT rectangles. Rectangles that extend beyond the image keep their original geometry.
 
-The function resizes each image to fit the checkpoint input size. For tiled inference on large
-aerial images, split images before running the function and merge the tile predictions afterward.
+The checkpoints were trained on aerial images:
+
+- **DOTA-v1.0** contains aerial and satellite images ranging from about 800 × 800 to 4,000 × 4,000 pixels. RiO-DETR uses 1,024 × 1,024 patches for training.
+- **DIOR-R** uses 800 × 800 images from DIOR with oriented bounding boxes.
+
+In both datasets, some classes commonly contain objects only 10–50 pixels wide and tall.
+
+Inference runs on the whole image, resized to fit the checkpoint's input size.
