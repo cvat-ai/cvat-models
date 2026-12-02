@@ -15,8 +15,12 @@ from checkpoints import CHECKPOINTS, CHECKPOINTS_DIR, download_checkpoint, get_c
 def main() -> None:
     parser = argparse.ArgumentParser(description="Download official RT-DETRv2-OBB checkpoints")
     selection = parser.add_mutually_exclusive_group(required=True)
-    selection.add_argument("--download-all", action="store_true", help="download all checkpoints")
-    selection.add_argument("--group", choices=sorted({spec.group for spec in CHECKPOINTS.values()}))
+    selection.add_argument("--all", action="store_true", help="download all checkpoints")
+    selection.add_argument(
+        "--group",
+        choices=sorted({spec.group for spec in CHECKPOINTS.values()}),
+        help="download checkpoints from the selected group",
+    )
     parser.add_argument(
         "--model-size",
         choices=sorted({spec.model_size for spec in CHECKPOINTS.values()}),
@@ -33,9 +37,7 @@ def main() -> None:
         except ValueError as ex:
             parser.error(str(ex))
     else:
-        selected = [
-            spec for spec in CHECKPOINTS.values() if args.download_all or spec.group == args.group
-        ]
+        selected = [spec for spec in CHECKPOINTS.values() if args.all or spec.group == args.group]
 
     for spec in selected:
         download_checkpoint(spec, checkpoint_root=args.checkpoint_root)

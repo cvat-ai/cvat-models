@@ -35,7 +35,7 @@ The function downloads and caches the selected checkpoint on first use. To prepa
 12 checkpoints in advance, run:
 
 ```shell
-python download_checkpoints.py --download-all
+python download_checkpoints.py --all
 ```
 
 Download one checkpoint or a whole group with:
@@ -70,9 +70,10 @@ Use these parameters when registering the function. See the
 [native-functions guide](https://docs.cvat.ai/docs/annotation/auto-annotation/ai-models/#native-functions)
 for dependency installation, authentication, and direct CLI registration. See the
 [Docker Compose agent guide](https://docs.cvat.ai/docs/guides/compose-agents-userguide/)
-for image building and agent deployment instructions. For an agent, set the dataset through
-`MODEL_CONFIG_PARAMS`. If you switch datasets, deregister and recreate the CVAT function
-so that CVAT registers the new label list.
+for image building and agent deployment instructions. When building the agent image locally, pass
+`--build-arg CVAT_VERSION=<version>` to select the CLI and SDK package version.
+Set the agent's dataset through `MODEL_CONFIG_PARAMS`.
+If you switch datasets, deregister and recreate the CVAT function so that CVAT registers the new label list.
 
 ## Output behavior and limitations
 
