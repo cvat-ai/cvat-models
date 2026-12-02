@@ -2,15 +2,12 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""Load the pinned upstream inference modules without importing training code."""
+"""Load model configurations from the pinned RiO-DETR checkout."""
 
 from __future__ import annotations
 
-import importlib.util
 import subprocess
-import sys
-import types
-from dataclasses import dataclass
+from importlib import import_module
 from pathlib import Path
 from typing import Any
 
@@ -18,9 +15,7 @@ UPSTREAM_COMMIT = "125c132d41946378e4f0e6067f0f8d28ade008fc"
 UPSTREAM_DIR = Path(__file__).resolve().with_name("RiO-DETR")
 
 
-def verify_upstream_checkout(path: Path) -> Path:
-    # The runtime cache and module namespace are keyed by this canonical path.
-    path = path.expanduser().resolve()
+def _verify_upstream_checkout(path: Path) -> None:
     if not (path / "engine" / "core" / "workspace.py").is_file():
         raise RuntimeError(
             f"RiO-DETR is not cloned at {path}. Follow the git clone step in detector/rtdetrv2_obb/README.md."
@@ -39,89 +34,10 @@ def verify_upstream_checkout(path: Path) -> Path:
         raise RuntimeError(
             f"RiO-DETR checkout at {path} is revision {revision}, expected {UPSTREAM_COMMIT}"
         )
-    return path
 
 
-@dataclass(frozen=True)
-class UpstreamRuntime:
-    root: Path
-    create: Any
-    load_config: Any
-    merge_config: Any
-
-
-_RUNTIMES: dict[Path, UpstreamRuntime] = {}
-
-
-def _register_package(name: str, path: Path) -> types.ModuleType:
-    """Expose a package path for relative imports without executing its __init__.py."""
-    module = types.ModuleType(name)
-    module.__file__ = str(path / "__init__.py")
-    module.__package__ = name
-    module.__path__ = [str(path)]
-    sys.modules[name] = module
-    return module
-
-
-def _load_module(name: str, path: Path) -> types.ModuleType:
-    spec = importlib.util.spec_from_file_location(name, path)
-    if spec is None or spec.loader is None:
-        raise RuntimeError(f"Unable to load upstream module {path}")
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[name] = module
-    try:
-        spec.loader.exec_module(module)
-    except Exception:
-        sys.modules.pop(name, None)
-        raise
-    return module
-
-
-def load_upstream_runtime() -> UpstreamRuntime:
-    root = verify_upstream_checkout(UPSTREAM_DIR)
-    if runtime := _RUNTIMES.get(root):
-        return runtime
-
-    # Upstream package initializers import training modules. Give the inference
-    # modules a private namespace and load only the pieces their configs depend on.
-    namespace = f"_cvat_rtdetrv2_obb_{abs(hash(root))}"
-    engine_root = root / "engine"
-    _register_package(namespace, engine_root)
-
-    # Restore the core exports used by relative imports in the loaded modules.
-    core_package = _register_package(f"{namespace}.core", engine_root / "core")
-    workspace = _load_module(f"{namespace}.core.workspace", engine_root / "core" / "workspace.py")
-    core_package.GLOBAL_CONFIG = workspace.GLOBAL_CONFIG
-    core_package.create = workspace.create
-    core_package.register = workspace.register
-    yaml_utils = _load_module(
-        f"{namespace}.core.yaml_utils", engine_root / "core" / "yaml_utils.py"
-    )
-    core_package.load_config = yaml_utils.load_config
-    core_package.merge_config = yaml_utils.merge_config
-    core_package.merge_dict = yaml_utils.merge_dict
-
-    _register_package(f"{namespace}.backbone", engine_root / "backbone")
-    _load_module(f"{namespace}.backbone.common", engine_root / "backbone" / "common.py")
-    _load_module(f"{namespace}.backbone.hgnetv2", engine_root / "backbone" / "hgnetv2.py")
-
-    # Importing model modules registers their classes for the YAML model factory.
-    _register_package(f"{namespace}.rtv4", engine_root / "rtv4")
-    for module_name in (
-        "utils",
-        "denoising_obb",
-        "rtv4",
-        "hybrid_encoder",
-        "rtdetrv2_obb_decoder",
-        "postprocessor",
-    ):
-        _load_module(f"{namespace}.rtv4.{module_name}", engine_root / "rtv4" / f"{module_name}.py")
-
-    runtime = UpstreamRuntime(
-        root=root,
-        create=workspace.create,
-        load_config=yaml_utils.load_config,
-        merge_config=yaml_utils.merge_config,
-    )
-    _RUNTIMES[root] = runtime
-    return runtime
+def load_upstream_config(config_path: Path) -> Any:
+    _verify_upstream_checkout(UPSTREAM_DIR)
+    # The checkout's hyphenated directory name requires importing by module name.
+    core = import_module(".RiO-DETR.engine.core", __package__)
+    return core.YAMLConfig(str(config_path))

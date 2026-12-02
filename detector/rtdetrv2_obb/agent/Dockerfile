@@ -28,12 +28,12 @@ COPY --chmod=755 detector/rtdetrv2_obb/clone_upstream.sh /app/rtdetrv2_obb/
 RUN /app/rtdetrv2_obb/clone_upstream.sh && \
     chown -R agent:agent /app/rtdetrv2_obb/RiO-DETR
 
-COPY --chmod=755 detector/rtdetrv2_obb/requirements.txt .
+COPY --chmod=755 detector/rtdetrv2_obb/requirements.txt rtdetrv2_obb/
 
 RUN if [ "$USE_GPU" = "true" ] && [ "$TARGETARCH" = "amd64" ]; then \
-        echo "Building GPU image" && pip install --no-cache-dir -r requirements.txt; \
+        echo "Building GPU image" && pip install --no-cache-dir -r rtdetrv2_obb/requirements.txt; \
     else \
-        echo "Building CPU only image" && pip install --no-cache-dir -r requirements.txt --extra-index-url=https://download.pytorch.org/whl/cpu; \
+        echo "Building CPU only image" && pip install --no-cache-dir -r rtdetrv2_obb/requirements.txt --extra-index-url=https://download.pytorch.org/whl/cpu; \
     fi
 
 ARG CVAT_VERSION

@@ -24,11 +24,12 @@ The default agent configuration uses the DOTA-v1.0 single-scale X checkpoint.
 
 ## Local preparation
 
-Run these commands from the directory containing this README. To use the function directly,
-clone the upstream repository at the target revision:
+From the directory containing this README, clone the pinned RiO-DETR revision and install
+the function's dependencies, including RiO-DETR's requirements:
 
 ```shell
 ./clone_upstream.sh
+python -m pip install -r requirements.txt
 ```
 
 The function downloads and caches the selected checkpoint on first use. To prepare all

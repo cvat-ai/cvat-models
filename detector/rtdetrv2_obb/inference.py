@@ -23,7 +23,7 @@ from .checkpoints import (
     download_checkpoint,
     get_checkpoint_spec,
 )
-from .upstream_loader import load_upstream_runtime
+from .upstream_loader import UPSTREAM_DIR, load_upstream_config
 
 DEFAULT_CONF_THRESHOLD = 0.4
 Point = tuple[float, float]
@@ -198,17 +198,14 @@ def load_model(
     *,
     expected_classes: int,
 ) -> tuple[torch.nn.Module, torch.nn.Module]:
-    upstream = load_upstream_runtime()
-    config = upstream.load_config(str(spec.config_path(upstream.root)), {})
-    if int(config["num_classes"]) != expected_classes:
-        raise ValueError(
-            f"Configuration has {config['num_classes']} classes, expected {expected_classes}"
-        )
+    config = load_upstream_config(spec.config_path(UPSTREAM_DIR))
+    num_classes = int(config.yaml_cfg["num_classes"])
+    if num_classes != expected_classes:
+        raise ValueError(f"Configuration has {num_classes} classes, expected {expected_classes}")
     # The detector checkpoint already contains the backbone weights.
-    config["HGNetv2"]["pretrained"] = False
-    global_config = upstream.merge_config(config, inplace=False)
-    model = upstream.create(config["model"], global_config)
-    postprocessor = upstream.create(config["postprocessor"], global_config)
+    config.yaml_cfg["HGNetv2"]["pretrained"] = False
+    model = config.model
+    postprocessor = config.postprocessor
 
     try:
         checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
