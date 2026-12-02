@@ -20,7 +20,7 @@ baseline from [RicePasteM/RiO-DETR](https://github.com/RicePasteM/RiO-DETR). The
 | DOTA-v1.0 multi-scale | M, X | 1024 × 1024 |
 | DIOR-R | N, S, M, L, X | 800 × 800 |
 
-The default agent configuration uses the DOTA-v1.0 single-scale X checkpoint.
+The default agent configuration uses the DOTA-v1.0 multi-scale X checkpoint.
 
 ## Local preparation
 
@@ -58,8 +58,8 @@ From the directory containing this README, use the following options for DIOR-R:
 Supported parameters are:
 
 - `dataset`: required dataset and class mapping: `dota` or `dior-r`.
-- `checkpoint_group`: optional model variant. DOTA accepts `dota-single-scale` (the default) or
-  `dota-multi-scale`; DIOR-R uses `dior-r`.
+- `checkpoint_group`: optional for DOTA. Choose `dota-single-scale` (the function default) or
+  `dota-multi-scale`. Omit this option for DIOR-R.
 - `model_size`: model size from the table above. Defaults to `X`.
 - `checkpoint`: optional local checkpoint path. The group and model size still select the matching
   architecture configuration.

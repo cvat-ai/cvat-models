@@ -41,10 +41,10 @@ def create(
                 "DOTA checkpoint_group must be 'dota-single-scale' or 'dota-multi-scale'"
             )
     elif dataset == "dior-r":
+        if checkpoint_group is not None:
+            raise ValueError("checkpoint_group can only be used with dataset='dota'")
         class_names = DIOR_R_CLASSES
-        checkpoint_group = checkpoint_group or GROUP_DIOR_R
-        if checkpoint_group != GROUP_DIOR_R:
-            raise ValueError("DIOR-R checkpoint_group must be 'dior-r'")
+        checkpoint_group = GROUP_DIOR_R
     else:
         raise ValueError("dataset must be 'dota' or 'dior-r'")
 
