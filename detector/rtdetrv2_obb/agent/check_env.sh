@@ -39,8 +39,8 @@ resolve_cuda() {
 }
 
 resolve_model_params() {
-    if ! [[ "$MODEL_CONFIG_PARAMS" =~ (^|[[:space:]])-p[[:space:]]+dataset=str:(dota|dior-r)($|[[:space:]]) ]]; then
-        echo "Error: MODEL_CONFIG_PARAMS must include '-p dataset=str:dota' or '-p dataset=str:dior-r'."
+    if ! [[ "$MODEL_CONFIG_PARAMS" =~ (^|[[:space:]])-p[[:space:]]+checkpoint_group=str:(dota_1_ss|dota_1_ms|diorr)($|[[:space:]]) ]]; then
+        echo "Error: MODEL_CONFIG_PARAMS must set checkpoint_group to dota_1_ss, dota_1_ms, or diorr."
         exit 1
     fi
 }

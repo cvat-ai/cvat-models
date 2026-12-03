@@ -4,14 +4,18 @@
 
 """Load model configurations from the RiO-DETR checkout."""
 
-from importlib import import_module
+import sys
 from pathlib import Path
 from typing import Any
 
-UPSTREAM_DIR = Path(__file__).resolve().with_name("RiO-DETR")
+from .checkpoints import UPSTREAM_DIR
 
 
 def load_upstream_config(config_path: Path) -> Any:
-    # The checkout's hyphenated directory name requires importing by module name.
-    core = import_module(".RiO-DETR.engine.core", __package__)
-    return core.YAMLConfig(str(config_path))
+    upstream_dir = str(UPSTREAM_DIR)
+    if upstream_dir not in sys.path:
+        sys.path.insert(0, upstream_dir)
+
+    from engine.core import YAMLConfig
+
+    return YAMLConfig(str(config_path))

@@ -18,9 +18,9 @@ RUN groupadd --gid 1000 agent && \
 
 WORKDIR /app
 
-RUN mkdir -p /shared /app/rtdetrv2_obb/checkpoints/dior-r \
-        /app/rtdetrv2_obb/checkpoints/dota-single-scale \
-        /app/rtdetrv2_obb/checkpoints/dota-multi-scale && \
+RUN mkdir -p /shared /app/rtdetrv2_obb/checkpoints/diorr \
+        /app/rtdetrv2_obb/checkpoints/dota_1_ss \
+        /app/rtdetrv2_obb/checkpoints/dota_1_ms && \
     chown -R agent:agent /shared /app
 
 COPY --chmod=755 detector/rtdetrv2_obb/clone_upstream.sh /app/rtdetrv2_obb/

@@ -9,7 +9,13 @@
 import argparse
 from pathlib import Path
 
-from checkpoints import CHECKPOINTS, CHECKPOINTS_DIR, download_checkpoint, get_checkpoint_spec
+from checkpoints import (
+    CHECKPOINT_GROUPS,
+    CHECKPOINTS_DIR,
+    download_checkpoint,
+    get_checkpoint_spec,
+    get_checkpoint_specs,
+)
 
 
 def main() -> None:
@@ -18,26 +24,28 @@ def main() -> None:
     selection.add_argument("--all", action="store_true", help="download all checkpoints")
     selection.add_argument(
         "--group",
-        choices=sorted({spec.group for spec in CHECKPOINTS.values()}),
+        choices=sorted(CHECKPOINT_GROUPS),
         help="download checkpoints from the selected group",
     )
     parser.add_argument(
         "--model-size",
-        choices=sorted({spec.model_size for spec in CHECKPOINTS.values()}),
+        metavar="SIZE",
         help="download one size from the selected group",
     )
     parser.add_argument("--checkpoint-root", type=Path, default=CHECKPOINTS_DIR)
     args = parser.parse_args()
 
-    if args.model_size is not None:
-        if args.group is None:
-            parser.error("--model-size requires --group")
-        try:
+    if args.model_size is not None and args.group is None:
+        parser.error("--model-size requires --group")
+
+    try:
+        if args.model_size is not None:
             selected = [get_checkpoint_spec(args.group, args.model_size)]
-        except ValueError as ex:
-            parser.error(str(ex))
-    else:
-        selected = [spec for spec in CHECKPOINTS.values() if args.all or spec.group == args.group]
+        else:
+            groups = CHECKPOINT_GROUPS if args.all else (args.group,)
+            selected = [spec for group in groups for spec in get_checkpoint_specs(group).values()]
+    except (FileNotFoundError, ValueError) as ex:
+        parser.error(str(ex))
 
     for spec in selected:
         download_checkpoint(spec, checkpoint_root=args.checkpoint_root)

@@ -18,12 +18,10 @@ from torchvision.transforms import InterpolationMode
 
 from .checkpoints import (
     CHECKPOINTS_DIR,
-    DEFAULT_MODEL_SIZE,
     CheckpointSpec,
     download_checkpoint,
-    get_checkpoint_spec,
 )
-from .upstream_loader import UPSTREAM_DIR, load_upstream_config
+from .upstream_loader import load_upstream_config
 
 DEFAULT_CONF_THRESHOLD = 0.4
 Point = tuple[float, float]
@@ -124,8 +122,7 @@ class RTDETRv2OBBFunction:
         self,
         *,
         class_names: Sequence[str],
-        checkpoint_group: str,
-        model_size: str = DEFAULT_MODEL_SIZE,
+        checkpoint_spec: CheckpointSpec,
         checkpoint: str | None = None,
         device: str = "cpu",
         conf_threshold: float = DEFAULT_CONF_THRESHOLD,
@@ -137,7 +134,7 @@ class RTDETRv2OBBFunction:
             raise ValueError("conf_threshold must be between 0 and 1")
 
         self._class_names = tuple(class_names)
-        self._checkpoint_spec = get_checkpoint_spec(checkpoint_group, model_size)
+        self._checkpoint_spec = checkpoint_spec
         self._device = torch.device(device)
         if self._device.type == "cuda" and not torch.cuda.is_available():
             raise RuntimeError("CUDA was requested, but PyTorch cannot access a CUDA device")
@@ -198,7 +195,7 @@ def load_model(
     *,
     expected_classes: int,
 ) -> tuple[torch.nn.Module, torch.nn.Module]:
-    config = load_upstream_config(spec.config_path(UPSTREAM_DIR))
+    config = load_upstream_config(spec.config_path)
     num_classes = int(config.yaml_cfg["num_classes"])
     if num_classes != expected_classes:
         raise ValueError(f"Configuration has {num_classes} classes, expected {expected_classes}")

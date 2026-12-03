@@ -7,18 +7,18 @@ SPDX-License-Identifier: MIT
 
 The RT-DETRv2-OBB model is trained specifically for object detection in aerial imagery.
 This directory provides CVAT auto-annotation functions for the public RT-DETRv2 oriented-box
-baseline from [RicePasteM/RiO-DETR](https://github.com/RicePasteM/RiO-DETR). The function code is provided under the MIT license while cloned upstream source and official
--[RT-DETR-OBB checkpoints](https://huggingface.co/RicePasteM/RT-DETR-OBB) provided under the Apache
--License 2.0.
+baseline from [RicePasteM/RiO-DETR](https://github.com/RicePasteM/RiO-DETR).
+The function code is provided under the MIT license while cloned upstream source and official
+[RT-DETR-OBB checkpoints](https://huggingface.co/RicePasteM/RT-DETR-OBB) are provided under the Apache License 2.0.
 
 
 ## Supported checkpoints
 
-| Model variant | Sizes | Input size |
-| --- | --- | --- |
-| DOTA-v1.0 single-scale | N, S, M, L, X | 1024 × 1024 |
-| DOTA-v1.0 multi-scale | M, X | 1024 × 1024 |
-| DIOR-R | N, S, M, L, X | 800 × 800 |
+| Checkpoint group | Model variant | Sizes | Input size |
+| --- | --- | --- | --- |
+| `dota_1_ss` | DOTA-v1.0 single-scale | N, S, M, L, X | 1024 × 1024 |
+| `dota_1_ms` | DOTA-v1.0 multi-scale | M, X | 1024 × 1024 |
+| `diorr` | DIOR-R | N, S, M, L, X | 800 × 800 |
 
 The default agent configuration uses the DOTA-v1.0 multi-scale X checkpoint.
 
@@ -32,8 +32,8 @@ the function's dependencies, including RiO-DETR's requirements:
 python -m pip install -r requirements.txt
 ```
 
-The function downloads and caches the selected checkpoint on first use. To prepare all
-12 checkpoints in advance, run:
+The function downloads and caches the selected checkpoint on first use.
+To prepare all 12 checkpoints in advance, run:
 
 ```shell
 python download_checkpoints.py --all
@@ -42,8 +42,8 @@ python download_checkpoints.py --all
 Download one checkpoint or a whole group with:
 
 ```shell
-python download_checkpoints.py --group dota-single-scale --model-size X
-python download_checkpoints.py --group dior-r
+python download_checkpoints.py --group dota_1_ss --model-size X
+python download_checkpoints.py --group diorr
 ```
 
 ## Use with CVAT CLI
@@ -52,14 +52,13 @@ From the directory containing this README, use the following options for DIOR-R:
 
 ```text
 --function-file func.py \
-    -p dataset=str:dior-r
+    -p checkpoint_group=str:diorr
 ```
 
 Supported parameters are:
 
-- `dataset`: required dataset and class mapping: `dota` or `dior-r`.
-- `checkpoint_group`: optional for DOTA. Choose `dota-single-scale` (the function default) or
-  `dota-multi-scale`. Omit this option for DIOR-R.
+- `checkpoint_group`: required. Select a group from the table above. The group also determines
+  the class list.
 - `model_size`: model size from the table above. Defaults to `X`.
 - `checkpoint`: optional local checkpoint path. The group and model size still select the matching
   architecture configuration.
@@ -73,8 +72,8 @@ for dependency installation, authentication, and direct CLI registration. See th
 [Docker Compose agent guide](https://docs.cvat.ai/docs/guides/compose-agents-userguide/)
 for image building and agent deployment instructions. When building the agent image locally, pass
 `--build-arg CVAT_VERSION=<version>` to select the CLI and SDK package version.
-Set the agent's dataset through `MODEL_CONFIG_PARAMS`.
-If you switch datasets, deregister and recreate the CVAT function so that CVAT registers the new label list.
+Set the agent's checkpoint group through `MODEL_CONFIG_PARAMS`. If you switch between a DOTA
+group and DIOR-R, deregister and recreate the CVAT function to register the new label list.
 
 ## Output behavior and limitations
 
