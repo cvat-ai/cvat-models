@@ -47,6 +47,8 @@ spec:
             {{- include "agent.modelParamsOverride" . | nindent 12 }}
             - name: USE_CUDA
               value: {{ .Values.agent.use_cuda | default "false" | quote }}
+            - name: INSTALL_OPENH264
+              value: {{ .Values.agent.install_openh264 | default "false" | quote }}
             {{- range .Values.agent.envVars }}
             - name: {{ .name }}
               value: {{ .value | quote }}
