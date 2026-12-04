@@ -41,7 +41,7 @@ resolve_cuda() {
 }
 
 resolve_openh264() {
-    if [ -z "$CVAT_OPENH264_LIBRARY" ] && [ "$INSTALL_OPENH264" = "true" ]; then
+    if [ "$INSTALL_OPENH264" = "true" ]; then
         echo "INSTALL_OPENH264 is true. Installing the OpenH264 library from Cisco (https://www.openh264.org/BINARY_LICENSE.txt)."
         if ! cvat-cli openh264 install; then
             echo "Error: could not install the OpenH264 library. Set INSTALL_OPENH264=false to start the agent without installing it."

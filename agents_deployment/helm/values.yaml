@@ -20,11 +20,12 @@ agent:
   org_slug: ""
   # Please specify if you want to use GPU for your agent. Ensure that you are using a compatible image and your K8s cluster has GPU resources available.
   use_cuda: false
-  # Please set to true to download Cisco's OpenH264 library at agent start, so the agent can annotate tasks created from video.
+  # Downloads Cisco's OpenH264 library at agent start, so the agent can annotate tasks created from video.
+  # Please set to false if you don't want the agent to download and use this library. Image tasks work without it.
   # Only detector images (YOLO, RF-DETR, Hugging Face Transformers) use it; other agents ignore it.
   # The pods need access to https://ciscobinary.openh264.org. If the download fails, the agent does not start.
   # OpenH264 Video Codec provided by Cisco Systems, Inc. License: https://www.openh264.org/BINARY_LICENSE.txt
-  install_openh264: false
+  install_openh264: true
   # Please replace with your actual CVAT instance URL.
   cvat_base_url: "https://app.cvat.ai"
   # You can provide the CVAT access token directly here, but it's recommended to use Kubernetes Secrets for better security.
