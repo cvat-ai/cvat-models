@@ -145,7 +145,7 @@ class RTDETRv2OBBFunction:
                 self._checkpoint_spec, checkpoint_root=checkpoint_root
             )
         else:
-            checkpoint_path = Path(checkpoint).expanduser()
+            checkpoint_path = Path(checkpoint)
             if not checkpoint_path.is_file():
                 raise ValueError(f"Checkpoint does not exist: {checkpoint_path}")
 
