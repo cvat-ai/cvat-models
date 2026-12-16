@@ -1,0 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Sparrow Contributors
+# SPDX-License-Identifier: MIT
+
+cvat-sdk[masks]>=2.44
+opencv-python-headless
+sparrow-vision>=1.0.3
