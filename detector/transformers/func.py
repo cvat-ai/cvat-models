@@ -97,9 +97,12 @@ class TransformersImageSegmentationFunction(
         mask = detection["mask"]
 
         if context.conv_mask_to_poly:
-            contours = measure.find_contours(np.asanyarray(mask), level=0.5)
+            # Pad the mask, since find_contours leaves contours open at the image boundary.
+            contours = measure.find_contours(np.pad(np.asanyarray(mask), 1), level=0.5)
 
             for contour in contours:
+                contour = np.clip(contour - 1, 0, None)
+
                 if len(contour) < 3 or _is_positively_oriented(contour):
                     continue
 
