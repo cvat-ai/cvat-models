@@ -1,0 +1,11 @@
+version = 1
+
+[[annotations]]
+path = [
+    "detr/agent/descriptions/*.md",
+    "detr/agent/previews/*.jpg",
+    "rtdetrv2_obb/agent/descriptions/*.md",
+    "rtdetrv2_obb/agent/previews/*.jpg",
+]
+SPDX-FileCopyrightText = "CVAT.ai Corporation"
+SPDX-License-Identifier = "MIT"

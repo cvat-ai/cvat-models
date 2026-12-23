@@ -4,7 +4,7 @@
 
 -r RiO-DETR/requirements.txt
 
-cvat-sdk>=2.44
+cvat-sdk>=2.85.0
 matplotlib
 opencv-python-headless
 Pillow

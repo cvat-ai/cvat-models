@@ -30,16 +30,17 @@ RUN /app/rtdetrv2_obb/clone_upstream.sh && \
 
 COPY --chmod=755 detector/rtdetrv2_obb/requirements.txt rtdetrv2_obb/
 
-RUN if [ "$USE_GPU" = "true" ] && [ "$TARGETARCH" = "amd64" ]; then \
-        echo "Building GPU image" && pip install --no-cache-dir -r rtdetrv2_obb/requirements.txt; \
-    else \
-        echo "Building CPU only image" && pip install --no-cache-dir -r rtdetrv2_obb/requirements.txt --extra-index-url=https://download.pytorch.org/whl/cpu; \
-    fi
-
 ARG CVAT_VERSION
 
 RUN test -n "$CVAT_VERSION" && \
-    pip install --no-cache-dir "cvat-cli==$CVAT_VERSION" "cvat-sdk==$CVAT_VERSION" && \
+    if [ "$USE_GPU" = "true" ] && [ "$TARGETARCH" = "amd64" ]; then \
+        echo "Building GPU image" && \
+        pip install --no-cache-dir "cvat-cli==$CVAT_VERSION" "cvat-sdk==$CVAT_VERSION" -r rtdetrv2_obb/requirements.txt; \
+    else \
+        echo "Building CPU only image" && \
+        pip install --no-cache-dir "cvat-cli==$CVAT_VERSION" "cvat-sdk==$CVAT_VERSION" -r rtdetrv2_obb/requirements.txt \
+            --extra-index-url=https://download.pytorch.org/whl/cpu; \
+    fi && \
     test "$(python -c 'from importlib.metadata import version; print(version("cvat-sdk"))')" = "$CVAT_VERSION" && \
     test "$(python -c 'from importlib.metadata import version; print(version("cvat-cli"))')" = "$CVAT_VERSION"
 
@@ -47,6 +48,8 @@ COPY --chmod=755 detector/rtdetrv2_obb/__init__.py detector/rtdetrv2_obb/checkpo
     detector/rtdetrv2_obb/classes.py detector/rtdetrv2_obb/download_checkpoints.py \
     detector/rtdetrv2_obb/func.py detector/rtdetrv2_obb/inference.py \
     detector/rtdetrv2_obb/upstream_loader.py /app/rtdetrv2_obb/
+COPY detector/rtdetrv2_obb/agent/previews/ previews/
+COPY detector/rtdetrv2_obb/agent/descriptions/ descriptions/
 COPY --chmod=755 detector/rtdetrv2_obb/agent/function_registration.sh .
 COPY --chmod=755 detector/rtdetrv2_obb/agent/function_deregistration.sh .
 COPY --chmod=755 detector/rtdetrv2_obb/agent/check_env.sh .

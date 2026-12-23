@@ -24,20 +24,23 @@ RUN mkdir -p /home/agent/.local/share/cvat-sdk && chown -R agent:agent /home/age
 
 COPY --chmod=755 detector/detr/requirements.txt .
 
-RUN if [ "$USE_GPU" = "true" ] && [ "$TARGETARCH" = "amd64" ]; then \
-        echo "Building GPU image" && pip install --no-cache-dir -r requirements.txt; \
-    else \
-        echo "Building CPU only image" && pip install --no-cache-dir -r requirements.txt --extra-index-url=https://download.pytorch.org/whl/cpu; \
-    fi
-
 ARG CVAT_VERSION
 
 RUN test -n "$CVAT_VERSION" && \
-    pip install --no-cache-dir "cvat-cli==$CVAT_VERSION" "cvat-sdk==$CVAT_VERSION" && \
+    if [ "$USE_GPU" = "true" ] && [ "$TARGETARCH" = "amd64" ]; then \
+        echo "Building GPU image" && \
+        pip install --no-cache-dir "cvat-cli==$CVAT_VERSION" "cvat-sdk==$CVAT_VERSION" -r requirements.txt; \
+    else \
+        echo "Building CPU only image" && \
+        pip install --no-cache-dir "cvat-cli==$CVAT_VERSION" "cvat-sdk==$CVAT_VERSION" -r requirements.txt \
+            --extra-index-url=https://download.pytorch.org/whl/cpu; \
+    fi && \
     test "$(python -c 'from importlib.metadata import version; print(version("cvat-sdk"))')" = "$CVAT_VERSION" && \
     test "$(python -c 'from importlib.metadata import version; print(version("cvat-cli"))')" = "$CVAT_VERSION"
 
 COPY --chmod=755 detector/detr/func.py ./
+COPY detector/detr/agent/previews/ previews/
+COPY detector/detr/agent/descriptions/ descriptions/
 COPY --chmod=755 detector/detr/agent/function_registration.sh .
 COPY --chmod=755 detector/detr/agent/function_deregistration.sh .
 COPY --chmod=755 detector/detr/agent/check_env.sh .
