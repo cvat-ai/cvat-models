@@ -65,6 +65,16 @@ agent:
       architecture:
         type: str
         value: "RFDETRSegLarge"
+    rtdert-v2-dota:
+      checkpoint_group:
+        type: str
+        value: "dota_1_ms"
+      model_size:
+        type: str
+        value: "X"
+      conf_threshold:
+        type: float
+        value: "0.4"
     custom:
       # use modelParamsOverride to specify custom parameters for your model.
 
