@@ -31,7 +31,7 @@ agent:
   resources:
     limits:
       cpu: 1
-      memory: 3Gi
+      memory: 5Gi
       # On the target node, one scheduled GPU unit represents 1 GiB of VRAM.
       gpu: 2
     requests:
