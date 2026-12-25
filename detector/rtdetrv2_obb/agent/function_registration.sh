@@ -35,7 +35,14 @@ if FUNCTION_ID=$(curl --get --fail --data-urlencode "filter=$FILTER" "${ORG_CURL
 else
     echo -e "Function with name $FUNCTION_NAME not found. Proceeding to create a new one.\nPlease have some patience, function creation might take some time..."
     # Register the RT-DETRv2-OBB function in CVAT
-    RAW_OUTPUT="$(cvat-cli --server-host "$CVAT_BASE_URL" "${ORG_SLUG_ARGS[@]}" function create-native "$FUNCTION_NAME" "${VISIBILITY_ARGS[@]}" --function-file="$FUNCTION_FILE_PATH" $MODEL_CONFIG_PARAMS)"
+    PREVIEW_FILE="previews/aerial.jpg"
+    case "$CHECKPOINT_GROUP" in
+      diorr) DESCRIPTION_FILE="descriptions/dior-r.md" ;;
+      dota_1_ss|dota_1_ms) DESCRIPTION_FILE="descriptions/dota.md" ;;
+    esac
+    RAW_OUTPUT="$(cvat-cli --server-host "$CVAT_BASE_URL" "${ORG_SLUG_ARGS[@]}" function create-native "$FUNCTION_NAME" "${VISIBILITY_ARGS[@]}" \
+      --preview-file "$PREVIEW_FILE" --description-file "$DESCRIPTION_FILE" \
+      --function-file="$FUNCTION_FILE_PATH" $MODEL_CONFIG_PARAMS)"
     FUNCTION_ID=$(echo "$RAW_OUTPUT" | tail -1 | tr -d '[:space:]')
     if [[ $FUNCTION_ID =~ ^[0-9]+$ ]]; then
       echo "Successfully created $FUNCTION_NAME function"
